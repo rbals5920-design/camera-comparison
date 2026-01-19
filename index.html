@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>카메라 스펙 비교</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📷 카메라 & 렌즈 스펙 비교</h1>
+            <p class="subtitle">카메라 또는 렌즈 이름을 검색하면 스펙을 자동으로 불러옵니다 (각각 최대 5개)</p>
+        </header>
+
+        <!-- 탭 네비게이션 -->
+        <div class="tab-navigation">
+            <button class="tab-btn active" data-tab="camera">📷 카메라</button>
+            <button class="tab-btn" data-tab="lens">🔭 렌즈</button>
+        </div>
+
+        <!-- 카메라 검색 섹션 -->
+        <section class="search-section tab-content active" id="camera-tab">
+            <div class="search-container">
+                <div class="search-input-wrapper">
+                    <div class="search-input-container">
+                        <input type="text" id="camera-search" placeholder="카메라 이름을 입력하세요 (예: Sony A7 IV, Canon R6, iPhone 15 Pro)" autocomplete="off">
+                        <div class="search-suggestions" id="search-suggestions"></div>
+                    </div>
+                    <button type="button" class="btn btn-primary" id="search-btn">
+                        <span class="search-icon">🔍</span> 검색
+                    </button>
+                </div>
+                <p class="search-hint">Enter 또는 검색 버튼을 누르면 카메라 스펙을 자동으로 불러옵니다</p>
+            </div>
+
+            <!-- 선택된 카메라 슬롯 -->
+            <div class="camera-slots">
+                <h3>비교할 카메라 <span id="slot-count">(0/5)</span></h3>
+                <div class="slots-container" id="slots-container">
+                    <div class="empty-slot" data-slot="0">
+                        <span class="slot-number">1</span>
+                        <span class="slot-text">카메라를 검색하세요</span>
+                    </div>
+                    <div class="empty-slot" data-slot="1">
+                        <span class="slot-number">2</span>
+                        <span class="slot-text">카메라를 검색하세요</span>
+                    </div>
+                    <div class="empty-slot" data-slot="2">
+                        <span class="slot-number">3</span>
+                        <span class="slot-text">카메라를 검색하세요</span>
+                    </div>
+                    <div class="empty-slot" data-slot="3">
+                        <span class="slot-number">4</span>
+                        <span class="slot-text">카메라를 검색하세요</span>
+                    </div>
+                    <div class="empty-slot" data-slot="4">
+                        <span class="slot-number">5</span>
+                        <span class="slot-text">카메라를 검색하세요</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 정렬 옵션 -->
+            <div class="sort-options">
+                <label>정렬:</label>
+                <select id="sort-select">
+                    <option value="added">추가 순서</option>
+                    <option value="price-asc">가격 낮은 순</option>
+                    <option value="price-desc">가격 높은 순</option>
+                    <option value="name">이름 순</option>
+                </select>
+            </div>
+
+            <div class="search-actions">
+                <button type="button" class="btn btn-secondary" id="load-samples">인기 카메라 불러오기</button>
+                <button type="button" class="btn btn-danger" id="clear-all">전체 삭제</button>
+            </div>
+        </section>
+
+        <!-- 로딩 인디케이터 -->
+        <div class="loading-overlay" id="loading-overlay">
+            <div class="loading-spinner"></div>
+            <p>카메라 스펙을 검색 중입니다...</p>
+        </div>
+
+        <!-- 비교 테이블 -->
+        <section class="comparison-section tab-content active" id="comparison-section">
+            <h2>스펙 비교표</h2>
+            <div class="table-wrapper">
+                <table id="comparison-table">
+                    <thead>
+                        <tr>
+                            <th class="spec-header">스펙</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr data-spec="brand">
+                            <td class="spec-name">브랜드</td>
+                        </tr>
+                        <tr data-spec="type">
+                            <td class="spec-name">종류</td>
+                        </tr>
+                        <tr data-spec="sensor">
+                            <td class="spec-name">센서 크기</td>
+                        </tr>
+                        <tr data-spec="megapixels">
+                            <td class="spec-name">화소</td>
+                        </tr>
+                        <tr data-spec="iso">
+                            <td class="spec-name">ISO 범위</td>
+                        </tr>
+                        <tr data-spec="video">
+                            <td class="spec-name">최대 동영상</td>
+                        </tr>
+                        <tr data-spec="fps">
+                            <td class="spec-name">연속 촬영</td>
+                        </tr>
+                        <tr data-spec="stabilization">
+                            <td class="spec-name">손떨림 보정</td>
+                        </tr>
+                        <tr data-spec="af-points">
+                            <td class="spec-name">AF 포인트</td>
+                        </tr>
+                        <tr data-spec="weight">
+                            <td class="spec-name">무게</td>
+                        </tr>
+                        <tr data-spec="price">
+                            <td class="spec-name">가격</td>
+                        </tr>
+                        <tr data-spec="release-year">
+                            <td class="spec-name">출시년도</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="empty-message" id="empty-message">카메라를 검색하여 비교를 시작하세요!</p>
+        </section>
+
+        <!-- 하이라이트 범례 (카메라) -->
+        <section class="legend-section tab-content active" id="camera-legend">
+            <h3>범례</h3>
+            <div class="legend-items">
+                <span class="legend-item"><span class="highlight-best"></span> 최고 스펙</span>
+                <span class="legend-item"><span class="highlight-good"></span> 우수</span>
+            </div>
+        </section>
+
+        <!-- 렌즈 검색 섹션 -->
+        <section class="search-section tab-content" id="lens-tab">
+            <div class="search-container">
+                <div class="search-input-wrapper">
+                    <div class="search-input-container">
+                        <input type="text" id="lens-search" placeholder="렌즈 이름을 입력하세요 (예: Sony 24-70 GM, Canon RF 50mm, 시그마 35 1.4)" autocomplete="off">
+                        <div class="search-suggestions" id="lens-suggestions"></div>
+                    </div>
+                    <button type="button" class="btn btn-primary" id="lens-search-btn">
+                        <span class="search-icon">🔍</span> 검색
+                    </button>
+                </div>
+                <p class="search-hint">Enter 또는 검색 버튼을 누르면 렌즈 스펙을 자동으로 불러옵니다</p>
+            </div>
+
+            <!-- 선택된 렌즈 슬롯 -->
+            <div class="camera-slots">
+                <h3>비교할 렌즈 <span id="lens-slot-count">(0/5)</span></h3>
+                <div class="slots-container" id="lens-slots-container">
+                    <div class="empty-slot" data-slot="0">
+                        <span class="slot-number">1</span>
+                        <span class="slot-text">렌즈를 검색하세요</span>
+                    </div>
+                    <div class="empty-slot" data-slot="1">
+                        <span class="slot-number">2</span>
+                        <span class="slot-text">렌즈를 검색하세요</span>
+                    </div>
+                    <div class="empty-slot" data-slot="2">
+                        <span class="slot-number">3</span>
+                        <span class="slot-text">렌즈를 검색하세요</span>
+                    </div>
+                    <div class="empty-slot" data-slot="3">
+                        <span class="slot-number">4</span>
+                        <span class="slot-text">렌즈를 검색하세요</span>
+                    </div>
+                    <div class="empty-slot" data-slot="4">
+                        <span class="slot-number">5</span>
+                        <span class="slot-text">렌즈를 검색하세요</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 정렬 옵션 -->
+            <div class="sort-options">
+                <label>정렬:</label>
+                <select id="lens-sort-select">
+                    <option value="added">추가 순서</option>
+                    <option value="price-asc">가격 낮은 순</option>
+                    <option value="price-desc">가격 높은 순</option>
+                    <option value="name">이름 순</option>
+                    <option value="weight-asc">무게 가벼운 순</option>
+                </select>
+            </div>
+
+            <div class="search-actions">
+                <button type="button" class="btn btn-secondary" id="load-lens-samples">인기 렌즈 불러오기</button>
+                <button type="button" class="btn btn-danger" id="clear-all-lenses">전체 삭제</button>
+            </div>
+        </section>
+
+        <!-- 렌즈 비교 테이블 -->
+        <section class="comparison-section tab-content" id="lens-comparison-section">
+            <h2>렌즈 스펙 비교표</h2>
+            <div class="table-wrapper">
+                <table id="lens-comparison-table">
+                    <thead>
+                        <tr>
+                            <th class="spec-header">스펙</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr data-spec="brand">
+                            <td class="spec-name">브랜드</td>
+                        </tr>
+                        <tr data-spec="mount">
+                            <td class="spec-name">마운트</td>
+                        </tr>
+                        <tr data-spec="type">
+                            <td class="spec-name">종류</td>
+                        </tr>
+                        <tr data-spec="focal-length">
+                            <td class="spec-name">초점거리</td>
+                        </tr>
+                        <tr data-spec="aperture">
+                            <td class="spec-name">최대 조리개</td>
+                        </tr>
+                        <tr data-spec="stabilization">
+                            <td class="spec-name">손떨림 보정</td>
+                        </tr>
+                        <tr data-spec="filter-size">
+                            <td class="spec-name">필터 구경</td>
+                        </tr>
+                        <tr data-spec="weight">
+                            <td class="spec-name">무게</td>
+                        </tr>
+                        <tr data-spec="price">
+                            <td class="spec-name">가격</td>
+                        </tr>
+                        <tr data-spec="release-year">
+                            <td class="spec-name">출시년도</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="empty-message" id="lens-empty-message">렌즈를 검색하여 비교를 시작하세요!</p>
+        </section>
+
+        <!-- 하이라이트 범례 (렌즈) -->
+        <section class="legend-section tab-content" id="lens-legend">
+            <h3>범례</h3>
+            <div class="legend-items">
+                <span class="legend-item"><span class="highlight-best"></span> 최고 스펙</span>
+                <span class="legend-item"><span class="highlight-good"></span> 우수</span>
+            </div>
+        </section>
+    </div>
+
+    <script src="camera-database.js"></script>
+    <script src="lens-database.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
